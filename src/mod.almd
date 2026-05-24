@@ -1,0 +1,200 @@
+
+
+// Minecraft data definitions for 1.21.1.
+// Block IDs, item IDs, entity IDs, dimension info.
+// Reference: https://minecraft.wiki, PrismarineJS/minecraft-data
+//
+// Usage:
+//   import mc_data
+//   let name = mc_data.block_name(1)  // "stone"
+
+// --- Protocol ---
+
+let PROTOCOL_VERSION = 767
+let MC_VERSION = "1.21.1"
+
+// --- Blocks (common subset) ---
+
+fn block_name(id: Int) -> String = {
+  match id {
+    0 => "air", 1 => "stone", 2 => "granite", 3 => "polished_granite",
+    4 => "diorite", 5 => "polished_diorite", 6 => "andesite", 7 => "polished_andesite",
+    8 => "grass_block", 9 => "dirt", 10 => "coarse_dirt", 11 => "podzol",
+    12 => "cobblestone", 13 => "oak_planks", 14 => "spruce_planks", 15 => "birch_planks",
+    16 => "jungle_planks", 17 => "acacia_planks", 18 => "dark_oak_planks",
+    22 => "bedrock", 33 => "water", 34 => "lava",
+    36 => "sand", 38 => "gravel", 39 => "gold_ore", 40 => "iron_ore",
+    41 => "coal_ore", 46 => "oak_log", 73 => "oak_leaves",
+    111 => "sponge", 113 => "glass",
+    155 => "crafting_table", 156 => "furnace",
+    225 => "diamond_ore", 227 => "diamond_block",
+    230 => "obsidian",
+    _ => "unknown",
+  }
+}
+
+fn block_id(name: String) -> Int = {
+  match name {
+    "air" => 0, "stone" => 1, "granite" => 2, "dirt" => 9,
+    "cobblestone" => 12, "oak_planks" => 13, "bedrock" => 22,
+    "water" => 33, "lava" => 34, "sand" => 36, "gravel" => 38,
+    "gold_ore" => 39, "iron_ore" => 40, "coal_ore" => 41,
+    "oak_log" => 46, "oak_leaves" => 73, "glass" => 113,
+    "crafting_table" => 155, "furnace" => 156,
+    "diamond_ore" => 225, "diamond_block" => 227, "obsidian" => 230,
+    _ => -1,
+  }
+}
+
+// --- Game modes ---
+
+type GameMode = | Survival | Creative | Adventure | Spectator
+
+fn gamemode_from_id(id: Int) -> GameMode = {
+  match id {
+    0 => Survival,
+    1 => Creative,
+    2 => Adventure,
+    3 => Spectator,
+    _ => Survival,
+  }
+}
+
+fn gamemode_id(mode: GameMode) -> Int = {
+  match mode {
+    Survival => 0,
+    Creative => 1,
+    Adventure => 2,
+    Spectator => 3,
+  }
+}
+
+fn gamemode_name(mode: GameMode) -> String = {
+  match mode {
+    Survival => "survival",
+    Creative => "creative",
+    Adventure => "adventure",
+    Spectator => "spectator",
+  }
+}
+
+// --- Dimensions ---
+
+type Dimension = | Overworld | Nether | TheEnd
+
+fn dimension_name(dim: Dimension) -> String = {
+  match dim {
+    Overworld => "minecraft:overworld",
+    Nether => "minecraft:the_nether",
+    TheEnd => "minecraft:the_end",
+  }
+}
+
+// --- Difficulty ---
+
+type Difficulty = | Peaceful | Easy | Normal | Hard
+
+fn difficulty_from_id(id: Int) -> Difficulty = {
+  match id {
+    0 => Peaceful,
+    1 => Easy,
+    2 => Normal,
+    3 => Hard,
+    _ => Normal,
+  }
+}
+
+fn difficulty_name(diff: Difficulty) -> String = {
+  match diff {
+    Peaceful => "peaceful",
+    Easy => "easy",
+    Normal => "normal",
+    Hard => "hard",
+  }
+}
+
+// --- Entity types (common subset) ---
+
+fn entity_name(id: Int) -> String = {
+  match id {
+    1 => "item", 2 => "xp_orb",
+    37 => "arrow", 38 => "spectral_arrow",
+    70 => "creeper", 71 => "skeleton", 72 => "spider",
+    73 => "zombie", 74 => "zombie_villager",
+    75 => "enderman", 76 => "cave_spider",
+    78 => "blaze", 80 => "witch",
+    106 => "pig", 107 => "sheep", 108 => "cow", 109 => "chicken",
+    112 => "wolf", 114 => "villager",
+    120 => "player",
+    _ => "unknown",
+  }
+}
+
+// --- Tests with where ---
+
+test "block_name" where [
+  "air"   [id = 0, want = "air"],
+  "stone" [id = 1, want = "stone"],
+  "dirt"  [id = 9, want = "dirt"],
+  "obsidian" [id = 230, want = "obsidian"],
+  "unknown"  [id = 99999, want = "unknown"],
+] {
+  assert_eq(block_name(id), want)
+}
+
+test "block_id" where [
+  "stone" [name = "stone", want = 1],
+  "dirt"  [name = "dirt", want = 9],
+  "missing" [name = "emerald", want = -1],
+] {
+  assert_eq(block_id(name), want)
+}
+
+test "block_name/block_id roundtrip" where [
+  "stone" [name = "stone"],
+  "dirt"  [name = "dirt"],
+  "obsidian" [name = "obsidian"],
+] {
+  assert_eq(block_name(block_id(name)), name)
+}
+
+test "gamemode" where [
+  "survival"  [id = 0, name = "survival"],
+  "creative"  [id = 1, name = "creative"],
+  "adventure" [id = 2, name = "adventure"],
+  "spectator" [id = 3, name = "spectator"],
+] {
+  assert_eq(gamemode_name(gamemode_from_id(id)), name)
+  assert_eq(gamemode_id(gamemode_from_id(id)), id)
+}
+
+test "difficulty" where [
+  "peaceful" [id = 0, name = "peaceful"],
+  "easy"     [id = 1, name = "easy"],
+  "normal"   [id = 2, name = "normal"],
+  "hard"     [id = 3, name = "hard"],
+] {
+  assert_eq(difficulty_name(difficulty_from_id(id)), name)
+}
+
+test "dimension_name" where [
+  "overworld" [dim = Overworld, want = "minecraft:overworld"],
+  "nether"    [dim = Nether, want = "minecraft:the_nether"],
+  "end"       [dim = TheEnd, want = "minecraft:the_end"],
+] {
+  assert_eq(dimension_name(dim), want)
+}
+
+test "entity_name" where [
+  "creeper"  [id = 70, want = "creeper"],
+  "zombie"   [id = 73, want = "zombie"],
+  "player"   [id = 120, want = "player"],
+  "unknown"  [id = 9999, want = "unknown"],
+] {
+  assert_eq(entity_name(id), want)
+}
+
+test "protocol version" {
+  assert_eq(PROTOCOL_VERSION, 767)
+  assert_eq(MC_VERSION, "1.21.1")
+}
